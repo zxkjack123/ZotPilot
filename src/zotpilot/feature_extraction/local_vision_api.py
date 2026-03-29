@@ -70,7 +70,7 @@ class LocalVisionAPI:
 
         self._base_url = os.environ.get("LOCAL_VISION_URL", base_url)
         self._model = os.environ.get("LOCAL_VISION_MODEL", model)
-        self._api_key = api_key
+        self._api_key = os.environ.get("LOCAL_VISION_API_KEY", api_key)
         self._max_tokens = max_tokens
         self._max_workers = max_workers
         self._timeout = timeout

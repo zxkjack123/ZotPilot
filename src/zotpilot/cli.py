@@ -340,6 +340,7 @@ def cmd_status(args):
     print(f"  Embedding dims:     {config.embedding_dimensions}")
     print(f"  Reranking enabled:  {config.rerank_enabled}")
     print(f"  Vision enabled:     {config.vision_enabled}")
+    print(f"  Vision provider:    {config.vision_provider}")
 
     if blocking_errors:
         print("\n  Config errors:")
@@ -411,7 +412,7 @@ def _mask_secret(v: str) -> str:
 
 _SENSITIVE_FIELDS = {
     "gemini_api_key", "dashscope_api_key", "anthropic_api_key",
-    "zotero_api_key", "semantic_scholar_api_key",
+    "zotero_api_key", "semantic_scholar_api_key", "vision_api_key",
 }
 
 _SCALAR_TYPES = {
@@ -519,6 +520,7 @@ def cmd_config(args):
                     "anthropic_api_key": "ANTHROPIC_API_KEY",
                     "zotero_api_key": "ZOTERO_API_KEY",
                     "semantic_scholar_api_key": "S2_API_KEY",
+                    "vision_api_key": "VISION_API_KEY",
                 }
                 src = "env" if os.environ.get(env_map.get(field, "")) else "file"
                 print(f"  {field}: {_mask_secret(str(val))} [{src}]")

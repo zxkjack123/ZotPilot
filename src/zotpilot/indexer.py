@@ -69,14 +69,24 @@ class Indexer:
         self.journal_ranker = JournalRanker()
         self._empty_docs_path = config.chroma_db_path / "empty_docs.json"
         self._config_hash_path = config.chroma_db_path / "config_hash.txt"
-        if config.vision_enabled and config.anthropic_api_key:
-            from .feature_extraction.vision_api import VisionAPI
-            cost_log_path = config.chroma_db_path.parent / "vision_costs.json"
-            self._vision_api = VisionAPI(
-                api_key=config.anthropic_api_key,
-                model=config.vision_model,
-                cost_log_path=cost_log_path,
-            )
+        if config.vision_enabled:
+            if config.vision_provider == "openai" and config.vision_api_key:
+                from .feature_extraction.local_vision_api import LocalVisionAPI
+                self._vision_api = LocalVisionAPI(
+                    base_url=config.vision_base_url or "http://localhost:8118/v1",
+                    model=config.vision_model,
+                    api_key=config.vision_api_key,
+                )
+            elif config.vision_provider == "anthropic" and config.anthropic_api_key:
+                from .feature_extraction.vision_api import VisionAPI
+                cost_log_path = config.chroma_db_path.parent / "vision_costs.json"
+                self._vision_api = VisionAPI(
+                    api_key=config.anthropic_api_key,
+                    model=config.vision_model,
+                    cost_log_path=cost_log_path,
+                )
+            else:
+                self._vision_api = None
         else:
             self._vision_api = None
 

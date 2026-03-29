@@ -66,7 +66,10 @@ class Config:
     openalex_email: str | None  # Optional email for polite pool (10 req/sec vs 1 req/sec)
     # Vision extraction settings
     vision_enabled: bool
+    vision_provider: str  # "anthropic" (native Batch API) or "openai" (OpenAI-compatible)
     vision_model: str
+    vision_base_url: str | None  # Base URL for OpenAI-compatible vision endpoint
+    vision_api_key: str | None  # API key for OpenAI-compatible vision endpoint
     anthropic_api_key: str | None
     # Long document filtering
     max_pages: int  # Maximum PDF pages to index (0 = no limit)
@@ -134,7 +137,10 @@ class Config:
             ocr_language=data.get("ocr_language", "eng"),
             openalex_email=os.environ.get("OPENALEX_EMAIL") or data.get("openalex_email"),
             vision_enabled=data.get("vision_enabled", True),
+            vision_provider=data.get("vision_provider", "anthropic"),
             vision_model=data.get("vision_model", "claude-haiku-4-5-20251001"),
+            vision_base_url=os.environ.get("VISION_BASE_URL") or data.get("vision_base_url"),
+            vision_api_key=os.environ.get("VISION_API_KEY") or data.get("vision_api_key"),
             anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or data.get("anthropic_api_key"),
             max_pages=data.get("max_pages", 40),
             zotero_api_key=os.environ.get("ZOTERO_API_KEY") or data.get("zotero_api_key"),
@@ -173,7 +179,9 @@ class Config:
             "ocr_language": self.ocr_language,
             "openalex_email": self.openalex_email,
             "vision_enabled": self.vision_enabled,
+            "vision_provider": self.vision_provider,
             "vision_model": self.vision_model,
+            "vision_base_url": self.vision_base_url,
             "max_pages": self.max_pages,
             "zotero_user_id": self.zotero_user_id,
             "zotero_library_type": self.zotero_library_type,
@@ -202,5 +210,13 @@ class Config:
             errors.append("DASHSCOPE_API_KEY not set (required for embedding_provider='dashscope')")
         elif self.embedding_provider not in ("gemini", "dashscope", "local", "none"):
             errors.append(f"Invalid embedding_provider: {self.embedding_provider}. Must be 'gemini', 'dashscope', 'local', or 'none'")  # noqa: E501
+
+        if self.vision_enabled:
+            if self.vision_provider == "anthropic" and not self.anthropic_api_key:
+                errors.append("ANTHROPIC_API_KEY not set (required for vision_provider='anthropic')")
+            elif self.vision_provider == "openai" and not self.vision_api_key:
+                errors.append("VISION_API_KEY not set (required for vision_provider='openai')")
+            elif self.vision_provider not in ("anthropic", "openai"):
+                errors.append(f"Invalid vision_provider: {self.vision_provider}. Must be 'anthropic' or 'openai'")
 
         return errors
